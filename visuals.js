@@ -143,29 +143,44 @@
     document.addEventListener("driftscore", function (e) { score = e.detail; if (calm.matches) shown = score; s.wake(); s.draw(); });
   })();
 
-  /* Dish filter. Matching dots spread out to fill the space, the rest shrink away. */
+  /* Dish filter. Matching dots spread out to fill the space, the rest shrink away. Once few enough
+     are left, each dot bursts into an 8-bit picture of its dish from food-art.js. */
   (function () {
     var box = $("#dishes"), canvas = $("canvas", box), result = $(".result", box), data = window.DISHES;
     var rules = $$("button:not(.all)", box), every = $(".all", box), hover = -1, mask = 0;
-    var dots = data.rows.split(";").map(function (r) { var v = r.split(","); return { n: +v[0], price: +v[1], f: +v[2], x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 }; });
-    var ready = false, grid = null;
+    var dots = data.rows.split(";").map(function (r) { var v = r.split(","); return { n: +v[0], price: +v[1], f: +v[2], x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, g: 0 }; });
+    var ready = false, grid = null, ART = window.FOOD_ART, COLS = 16, ROWS = 12;
+    /* Each picture becomes a list of dots measured from its centre: x, y and size, in dot spacings. */
+    var pictures = data.names.map(function (name) {
+      var kind = ART.match.find(function (m) { return new RegExp(m[0], "i").test(name); })[1], out = [];
+      ART[kind].forEach(function (line, y) {
+        for (var x = 0; x < line.length; x++) if (line[x] !== " ") out.push([x - (COLS - 1) / 2, y - (ROWS - 1) / 2, { "#": 0.46, o: 0.31 }[line[x]] || 0.17]);
+      });
+      return out;
+    });
     function layout(w, h) {
       var hit = dots.filter(function (d) { return (d.f & mask) === mask; }), n = Math.max(1, hit.length);
       var cell = Math.min(170, Math.sqrt(w * h / n));
       while (Math.floor(w / cell) * Math.floor(h / cell) < n) cell *= 0.985;
-      var cols = Math.floor(w / cell), named = cell > 104, pad = named ? 0 : (w - cols * cell) / 2;
+      var cols = Math.floor(w / cell), named = cell > 104, art = cell > 54, tall = named ? Math.min(cell * 1.35, h / Math.ceil(n / cols)) : cell, pad = named ? 0 : (w - cols * cell) / 2;
       dots.forEach(function (d) { d.tr = 0; d.on = false; });
-      hit.forEach(function (d, i) { d.on = true; d.tx = pad + (i % cols + 0.5) * cell; d.ty = (Math.floor(i / cols) + (named ? 0.3 : 0.5)) * cell; d.tr = Math.max(1.6, cell * (named ? 0.2 : 0.33)); });
-      grid = { cell: cell, cols: cols, pad: pad, hit: hit, named: named };
+      if (art) hit.sort(function (a, b) { return a.n - b.n || a.price - b.price; });
+      hit.forEach(function (d, i) { d.on = true; d.tx = pad + (i % cols + 0.5) * cell; d.ty = Math.floor(i / cols) * tall + (named ? 0.3 : 0.5) * cell; d.tr = Math.max(1.6, cell * (named ? 0.2 : 0.33)); });
+      grid = { cell: cell, tall: tall, cols: cols, pad: pad, hit: hit, named: named, art: art, dot: cell * (named ? 0.74 : 0.86) / COLS };
       return hit.length;
     }
     var s = scene(canvas, function (c, w, h) {
       if (!ready || ready !== w) {
         ready = w; layout(w, h);
-        dots.forEach(function (d) { d.x = d.tx; d.y = d.ty; d.r = d.tr; });
+        dots.forEach(function (d) { d.x = d.tx; d.y = d.ty; d.r = d.tr; d.g = d.on && grid.art ? 1 : 0; });
       }
       c.fillStyle = ON_ACCENT; c.beginPath();
-      dots.forEach(function (d) { if (d.r > 0.2) { c.moveTo(d.x + d.r, d.y); c.arc(d.x, d.y, d.r, 0, 6.2832); } });
+      dots.forEach(function (d) {
+        if (d.g > 0.01) {
+          var u = grid.dot * d.g, big = grid.dot * (1 + (1 - d.g) * 1.5);
+          pictures[d.n].forEach(function (p) { var x = d.x + p[0] * u, y = d.y + p[1] * u, r = p[2] * big; c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832); });
+        } else if (d.r > 0.2) { c.moveTo(d.x + d.r, d.y); c.arc(d.x, d.y, d.r, 0, 6.2832); }
+      });
       c.fill();
       if (grid.named) {
         /* Few enough left to name each one, once the dots have arrived. */
@@ -178,15 +193,15 @@
             if (lines[last] && c.measureText(longer).width > grid.cell - 12) lines.push(word); else lines[last] = longer;
           });
           lines.push("₹" + d.price);
-          lines.forEach(function (text, i) { c.fillText(text, d.tx, d.ty + d.tr + 17 + i * 16); });
+          lines.forEach(function (text, i) { c.fillText(text, d.tx, d.ty + grid.dot * ROWS / 2 + 20 + i * 16); });
         });
       }
       var d = grid.named ? null : grid.hit[hover];
       if (d) {
         var text = data.names[d.n] + ", ₹" + d.price;
         c.font = "700 16px Atkinson, sans-serif"; c.textAlign = "left";
-        var tw = c.measureText(text).width + 20, x = Math.max(2, Math.min(w - tw - 2, d.x - tw / 2)), y = d.y - d.r - 38 < 0 ? d.y + d.r + 8 : d.y - d.r - 38;
-        c.beginPath(); c.arc(d.x, d.y, d.r + 3, 0, 6.2832); c.strokeStyle = ACCENT; c.lineWidth = 3; c.stroke();
+        var tw = c.measureText(text).width + 20, x = Math.max(2, Math.min(w - tw - 2, d.x - tw / 2)), reach = grid.art ? grid.dot * ROWS / 2 : d.r, y = d.y - reach - 38 < 0 ? d.y + reach + 8 : d.y - reach - 38;
+        if (!grid.art) { c.beginPath(); c.arc(d.x, d.y, d.r + 3, 0, 6.2832); c.strokeStyle = ACCENT; c.lineWidth = 3; c.stroke(); }
         c.fillStyle = ACCENT; c.fillRect(x - 2, y - 2, tw + 4, 34); c.fillStyle = ON_ACCENT; c.fillRect(x, y, tw, 30);
         c.fillStyle = ACCENT; c.fillText(text, x + 10, y + 20);
       }
@@ -195,6 +210,10 @@
       dots.forEach(function (d) {
         if (d.on) { d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k; }
         d.r += (d.tr - d.r) * k;
+        /* The picture opens after its dot arrives, and folds back up before the dot leaves. */
+        var open = d.on && grid.art && Math.abs(d.tx - d.x) + Math.abs(d.ty - d.y) < 3 ? 1 : 0;
+        d.g = d.on ? d.g + (open - d.g) * k : 0;
+        if (Math.abs(open - d.g) > 0.004) moving = true; else d.g = open;
         if (Math.abs(d.tr - d.r) > 0.05 || (d.on && Math.abs(d.tx - d.x) + Math.abs(d.ty - d.y) > 0.3)) moving = true;
       });
       return moving;
@@ -205,6 +224,7 @@
       var n = layout(s.w, s.h);
       result.textContent = n.toLocaleString("en-IN") + " of 3,000 dishes match.";
       every.textContent = mask === 63 ? "Clear the rules" : "Apply every rule";
+      every.classList.toggle("clear", mask === 63);
       if (calm.matches) { ready = false; s.draw(); } else s.wake();
     }
     rules.forEach(function (b) { b.addEventListener("click", function () { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); apply(); }); });
@@ -217,7 +237,7 @@
       });
     });
     canvas.addEventListener("pointermove", function (e) {
-      var r = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - grid.pad) / grid.cell), y = Math.floor((e.clientY - r.top) / grid.cell);
+      var r = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - grid.pad) / grid.cell), y = Math.floor((e.clientY - r.top) / grid.tall);
       var i = x >= 0 && x < grid.cols ? y * grid.cols + x : -1;
       if (i !== hover) { hover = i; s.draw(); }
     });

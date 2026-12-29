@@ -163,8 +163,9 @@
   function textRight(node) { var g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect().right; }
 
   function rest(c, i, dt) {
-    /* With a mouse, idle cursors hang around it at a distance. Without one, they leave. */
-    var show = mouse && quiet < 2600, a = clock / 2600 + i * 1.2566;
+    /* With a mouse, idle cursors hang around it at a distance. Without one, they leave.
+       They also stay out of the way of the demos. */
+    var show = mouse && quiet < 2600 && !busyHere, a = clock / 2600 + i * 1.2566;
     if (show) {
       var f = 1 - Math.exp(-dt / 260);
       c.x += (mouse[0] + Math.cos(a) * 120 - c.x) * f; c.y += (mouse[1] + Math.sin(a) * 96 - c.y) * f;
@@ -172,7 +173,7 @@
     c.node.style.opacity = show ? 0.55 : 0;
   }
 
-  var before = 0, ready = false, shown = "";
+  var before = 0, ready = false, shown = "", busyHere = false;
   function frame(now) {
     if (!running) return;
     var real = Math.min(50, now - before || 16), dt = real * speed; before = now;
@@ -212,7 +213,7 @@
     requestAnimationFrame(frame);
   }
 
-  addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mouse = [e.clientX, e.clientY]; quiet = 0; } }, { passive: true });
+  addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mouse = [e.clientX, e.clientY]; quiet = 0; busyHere = !!(e.target.closest && e.target.closest("figure, .demo")); } }, { passive: true });
   document.addEventListener("focusin", function (e) {
     var s = e.target.closest("[data-block]");
     blocks.forEach(function (b) { if (b.section === s) finishBlock(b); });
