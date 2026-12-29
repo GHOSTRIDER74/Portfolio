@@ -121,6 +121,11 @@ figure { margin: 0; }
 .flood .controls button { color: var(--on-accent); border-color: var(--on-accent); }
 .flood .controls button:hover, .flood .controls button[aria-pressed="true"], .flood .controls .all { background: var(--on-accent); color: var(--accent); }
 .flood .controls .all.clear { background: transparent; color: var(--on-accent); border-color: transparent; text-decoration: underline; text-underline-offset: .25em; }
+.reader { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-top: 1.6rem; }
+.reader canvas { margin: 0; }
+.reader .pad { aspect-ratio: 1; border: 2px solid var(--accent); cursor: crosshair; touch-action: none; }
+.reader .net { height: clamp(18rem, 30vw, 24rem); }
+#digits .result { min-height: 1.2em; font: 800 clamp(1.4rem, 2.6vw, 2.2rem)/1.15 Anybody, sans-serif; }
 .controls button:disabled { opacity: .5; cursor: default; }
 .tree { position: relative; height: 19rem; margin-top: 1.4rem; }
 .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -177,6 +182,9 @@ figure { margin: 0; }
   .project { grid-template-columns: minmax(0, 1fr); }
   .demo, .shot { grid-column: 1; grid-row: auto; margin-top: 2.2rem; }
   .wide, .wide.half, .wide.half.right { grid-column: 1; grid-row: auto; }
+  .reader { grid-template-columns: minmax(0, 1fr); }
+  .reader .pad { max-width: min(24rem, 82%); }
+  .reader .net { height: auto; aspect-ratio: 2; }
   .methods .cells { grid-template-columns: repeat(20, 1fr); }
   .tree .node { padding-inline: .35rem; }
   .map { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }

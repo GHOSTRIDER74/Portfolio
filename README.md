@@ -24,4 +24,4 @@ Keep any resume that shows your phone number in `private/`, which is never uploa
 
 ## Credits
 
-Fonts: Anybody and Atkinson Hyperlegible Next (SIL Open Font License, in `fonts/`). Coffee photo: Rachel Michetti (CC0). Dish data: the Twiggy Genie contest dataset, which is made up.
+Fonts: Anybody and Atkinson Hyperlegible Next (SIL Open Font License, in `fonts/`). Coffee photo: Rachel Michetti (CC0). Digit training data: MNIST. Dish data: the Twiggy Genie contest dataset, which is made up.

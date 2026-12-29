@@ -177,6 +177,15 @@
       <li data-by="link"><a href="https://github.com/GHOSTRIDER74/LifeReset">LifeReset</a><span>A Flutter habit app with weekly plans, XP, streaks and ranks, plus a 10 pm nudge about unfinished tasks.</span></li>
       <li data-by="layout"><a href="https://github.com/GHOSTRIDER74/neetcode-submissions">Problem solving</a><span><a data-setting="leetcode">LeetCode</a> rating 1897 (Knight) and <a data-setting="codeforces">Codeforces</a> rating 1393 (Pupil). My NeetCode submissions cover 153 problems.</span></li>
     </ul>
+    <figure class="wide" id="digits" data-by="layout" data-how="draw">
+      <figcaption><strong>Draw a digit.</strong> A small neural network reads it as you draw, one layer at a time. It has five hidden layers, like the from-scratch project above, and was trained for this page in plain NumPy on 60,000 handwritten digits. It correctly reads 98% of digits it has never seen. Your drawing stays in your browser.</figcaption>
+      <div class="reader">
+        <canvas class="pad" role="img" aria-label="Grid for drawing a digit with a mouse, pen or finger"></canvas>
+        <canvas class="net" role="img" aria-label="The network: the centred drawing, five hidden layers and the ten possible digits, with brighter parts drawn larger"></canvas>
+      </div>
+      <div class="controls"><button type="button" class="sample">Draw one for me</button><button type="button" class="wipe" disabled>Clear</button></div>
+      <p class="result" role="status">Draw any digit from 0 to 9.</p>
+    </figure>
   </section>
 
   <section class="skills" id="experience" data-block="experience" aria-labelledby="experience-h">
@@ -244,6 +253,7 @@
 <script src="sample-photo.js"></script>
 <script src="dishes.js"></script>
 <script src="food-art.js"></script>
+<script src="digit-net.js"></script>
 <script src="demos.js"></script>
 <script src="visuals.js"></script>
 <script src="build.js"></script>

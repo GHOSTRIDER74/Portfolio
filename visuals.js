@@ -244,6 +244,174 @@
     canvas.addEventListener("pointerleave", function () { hover = -1; s.draw(); });
   })();
 
+  /* Digit reader. The drawing is centred and shrunk to 14 by 14, then run through the network in digit-net.js. */
+  (function () {
+    var box = $("#digits"), pad = $(".pad", box), result = $(".result", box), sample = $(".sample", box), wipe = $(".wipe", box);
+    var NET = window.DIGIT_NET, L = NET.sizes.length - 1, G = 28, strokes = [], pen = null, demo = null, example = null, turn = 0, began = false;
+    var bytes = Uint8Array.from(atob(NET.weights), function (ch) { return ch.charCodeAt(0); }), at = 0;
+    var weights = NET.scale.map(function (_, l) { var n = NET.sizes[l] * NET.sizes[l + 1]; at += n; return new Int8Array(bytes.buffer, at - n, n); });
+    var blank = function () { return NET.sizes.map(function (n) { return new Float32Array(n); }); };
+    var goal = blank(), now = blank(), links = [], changed = 0, lifted = 0, rest = 0, TEXT = getComputedStyle(box).color;
+
+    /* Ink on a 28 by 28 grid: full under the pen and fading at its edge. */
+    function ink(lines, reach) {
+      var out = new Float32Array(G * G);
+      lines.forEach(function (line) {
+        for (var i = 0; i < line.length; i++) {
+          var a = line[Math.max(0, i - 1)], b = line[i], dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
+          var x1 = Math.min(G - 1, Math.floor(Math.max(a[0], b[0]) + reach)), y1 = Math.min(G - 1, Math.floor(Math.max(a[1], b[1]) + reach));
+          for (var y = Math.max(0, Math.floor(Math.min(a[1], b[1]) - reach)); y <= y1; y++) for (var x = Math.max(0, Math.floor(Math.min(a[0], b[0]) - reach)); x <= x1; x++) {
+            var px = x + 0.5 - a[0], py = y + 0.5 - a[1], k = len ? Math.max(0, Math.min(1, (px * dx + py * dy) / len)) : 0;
+            out[y * G + x] = Math.max(out[y * G + x], Math.min(1, reach - Math.hypot(px - k * dx, py - k * dy)));
+          }
+        }
+      });
+      return out;
+    }
+    /* Same preparation as the training digits: fit a 20-unit box, then centre by weight. */
+    function prepare() {
+      var all = [].concat.apply([], strokes), xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; });
+      var x0 = Math.min.apply(0, xs), y0 = Math.min.apply(0, ys), k = Math.min(2.5, 17.5 / Math.max(1, Math.max.apply(0, xs) - x0, Math.max.apply(0, ys) - y0));
+      var move = function (ox, oy) { return strokes.map(function (l) { return l.map(function (p) { return [(p[0] - x0) * k + ox, (p[1] - y0) * k + oy]; }); }); };
+      var first = ink(move(5, 5), 1.9), m = 0, mx = 0, my = 0;
+      first.forEach(function (v, i) { m += v; mx += v * (i % G + 0.5); my += v * (Math.floor(i / G) + 0.5); });
+      var big = ink(move(5 + 14 - mx / m, 5 + 14 - my / m), 1.9), small = new Float32Array(196);
+      big.forEach(function (v, i) { small[(i / G >> 1) * 14 + (i % G >> 1)] += v / 4; });
+      return small;
+    }
+    function read() {
+      changed = performance.now();
+      if (!strokes.length) { goal = blank(); links = []; return null; }
+      goal = [prepare()]; links = [];
+      for (var l = 0; l < L; l++) {
+        var from = goal[l], n = from.length, m = NET.sizes[l + 1], w = weights[l], to = Float32Array.from(NET.bias[l]), strong = [];
+        for (var i = 0; i < n; i++) if (from[i]) for (var j = 0; j < m; j++) {
+          var v = from[i] * w[i * m + j] * NET.scale[l];
+          to[j] += v;
+          if (v > 0) strong.push([v, l, i, j]);
+        }
+        if (l < L - 1) to = to.map(function (z) { return Math.max(0, z); });
+        else { var top = Math.max.apply(0, to), sum = 0; to = to.map(function (z) { z = Math.exp(z - top); sum += z; return z; }).map(function (z) { return z / sum; }); }
+        strong.sort(function (a, b) { return b[0] - a[0]; });
+        links = links.concat(strong.slice(0, 16).map(function (s) { return [s[0] / strong[0][0], s[1], s[2], s[3]]; }));
+        goal.push(to);
+      }
+      return goal[L];
+    }
+    function say() {
+      var p = read(); wipe.disabled = !strokes.length;
+      if (!p) { result.textContent = "Draw any digit from 0 to 9."; return; }
+      var order = Array.from(p.keys()).sort(function (a, b) { return p[b] - p[a]; }), sure = Math.min(99, Math.round(p[order[0]] * 100));
+      result.textContent = sure >= 60 ? "Looks like a" + (order[0] === 8 ? "n " : " ") + order[0] + ". The network is " + sure + "% sure."
+        : "Hard to tell. Maybe a" + (order[0] === 8 ? "n " : " ") + order[0] + ", or a" + (order[1] === 8 ? "n " : " ") + order[1] + ".";
+    }
+
+    /* Digits for the button, as strokes. An arc is centre x, centre y, radius x, radius y, start and end in degrees. */
+    var arc = function (x, y, rx, ry, a, b) { var o = []; for (var i = 0; i <= 24; i++) { var t = (a + (b - a) * i / 24) * Math.PI / 180; o.push([x + Math.cos(t) * rx, y + Math.sin(t) * ry]); } return o; };
+    var DIGITS = [
+      [arc(14, 14, 5.5, 8.5, -80, 285)],
+      [[[11, 8.5], [14.5, 5.5], [14, 23]]],
+      [arc(13.8, 10, 5.2, 4.8, -165, 25).concat([[9, 22], [20, 22]])],
+      [arc(13.2, 9.8, 5, 4.4, -150, 85).concat(arc(13.2, 18.2, 5.8, 4.7, -85, 150))],
+      [[[11, 6], [8, 16], [20, 15.5]], [[17.5, 6.5], [16.5, 23]]],
+      [[[19.5, 6], [10.5, 6], [9.8, 13]].concat(arc(13.4, 17.3, 5.6, 5.3, -125, 150))],
+      [[[17.5, 5.5], [11.5, 11.5]].concat(arc(14, 17.6, 5, 4.9, -160, 200))],
+      [[[8, 7], [20, 6.5], [13, 23]]],
+      [arc(14, 9.8, 4.4, 4.2, 60, -240).concat(arc(14, 18.3, 5, 4.7, -120, 240)).concat([[16.2, 13.4]])],
+      [arc(13.6, 10.6, 4.8, 4.8, 0, -350).concat([[18.4, 11], [16.8, 23]])]
+    ], ORDER = [3, 7, 2, 8, 5, 0, 4, 6, 9, 1];
+
+    var s = scene(pad, function (c, w, h) {
+      var u = w / G, dots = ink(strokes, 2.1);
+      c.fillStyle = ACCENT; c.beginPath();
+      dots.forEach(function (v, i) { var x = (i % G + 0.5) * u, y = (Math.floor(i / G) + 0.5) * u, r = u * (0.07 + v * 0.42); c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832); });
+      c.fill();
+      if (demo) {
+        c.save(); c.translate(demo.x * u - 3, demo.y * u - 2); c.fillStyle = TEXT; c.strokeStyle = GROUND; c.lineWidth = 2;
+        var arrow = new Path2D("M0 0l24 13.5-10.5 3L9 27z"); c.fill(arrow); c.stroke(arrow); c.restore();
+      }
+    }, function (dt) {
+      if (demo) {
+        demo.t += dt / 1000 * 38;
+        while (demo && demo.t > 0) {
+          var line = demo.lines[0], p = line[0];
+          if (!p) { demo.lines.shift(); pen = null; if (!demo.lines.length) { demo = null; say(); } continue; }
+          var d = Math.hypot(p[0] - demo.x, p[1] - demo.y), k = d ? Math.min(1, Math.min(demo.t, 0.5) / d) : 1;
+          demo.x += (p[0] - demo.x) * k; demo.y += (p[1] - demo.y) * k; demo.t -= Math.max(d * k, 0.01);
+          if (pen) pen.push([demo.x, demo.y]);
+          if (k === 1) { line.shift(); if (!pen) { pen = [[demo.x, demo.y]]; strokes.push(pen); } }
+        }
+        read(); net.wake();
+      }
+      return !!demo;
+    });
+
+    /* The network. Each column of dots is a layer, and a dot grows with its activity. */
+    var net = scene($(".net", box), function (c, w, h) {
+      var wide = [7, 4, 2, 2, 1, 1, 3], used = 20, u = Math.min(h / 16.6, w / 33), gap = (w - used * u) / L, x = 0, spots = [];
+      wide.forEach(function (cols, l) {
+        var n = NET.sizes[l], dots = [], step = l ? 1 : 0.5, rows = l === L ? 10 : l ? 16 : 14, tall = l === L ? 1.62 : step, across = l ? n / rows : 14;
+        for (var i = 0; i < n; i++) dots.push([x + (i % across + 0.5) * step * u, h / 2 + (Math.floor(i / across) - (rows - 1) / 2) * tall * u]);
+        spots.push(dots); x += cols * u + gap;
+      });
+      c.strokeStyle = ACCENT;
+      links.forEach(function (k) {
+        var a = spots[k[1]][k[2]], b = spots[k[1] + 1][k[3]], on = Math.min(1, now[k[1]][k[2]] / (goal[k[1]][k[2]] || 1)) * k[0];
+        if (on < 0.05) return;
+        c.globalAlpha = 0.15 + on * 0.6; c.lineWidth = 0.6 + on * 1.8;
+        c.beginPath(); c.moveTo(a[0], a[1]); c.bezierCurveTo((a[0] + b[0]) / 2, a[1], (a[0] + b[0]) / 2, b[1], b[0], b[1]); c.stroke();
+      });
+      c.globalAlpha = 1; c.fillStyle = ACCENT; c.beginPath();
+      spots.forEach(function (dots, l) {
+        var top = l && l < L ? Math.max(NET.top[l - 1] * 0.6, Math.max.apply(0, now[l])) : 1, unit = l ? u : u / 2;
+        dots.forEach(function (p, i) { var r = unit * (0.09 + Math.sqrt(Math.min(1, now[l][i] / top)) * (l === L ? 0.55 : 0.37)); c.moveTo(p[0] + r, p[1]); c.arc(p[0], p[1], r, 0, 6.2832); });
+      });
+      c.fill();
+      var best = strokes.length ? now[L].indexOf(Math.max.apply(0, now[L])) : -1;
+      c.textBaseline = "middle"; c.textAlign = "left";
+      spots[L].forEach(function (p, i) {
+        c.fillStyle = i === best ? ACCENT : TEXT;
+        c.font = (i === best ? "800 " + u * 1.7 : "600 " + u * 1.05) + "px " + (i === best ? "Anybody" : "Atkinson") + ", sans-serif";
+        c.fillText(i, p[0] + u * 0.95, p[1]);
+      });
+    }, function (dt) {
+      /* The signal reaches each layer a little later than the one before. */
+      var moving = false, since = performance.now() - changed;
+      now.forEach(function (layer, l) {
+        var k = calm.matches ? 1 : drawing() || since > l * 70 ? 1 - Math.exp(-dt / 70) : 0;
+        layer.forEach(function (v, i) { layer[i] = v + (goal[l][i] - v) * k; if (Math.abs(goal[l][i] - layer[i]) > 0.004) moving = true; });
+      });
+      return moving;
+    });
+    function drawing() { return !!(pen || demo); }
+
+    function show(d) {
+      strokes = []; pen = null; began = example = true;
+      if (calm.matches) { strokes = DIGITS[d]; say(); s.draw(); net.wake(); return; }
+      demo = { lines: DIGITS[d].map(function (l) { return l.slice(); }), x: 25, y: 25, t: 0 };
+      wipe.disabled = false; result.textContent = "Reading…"; s.wake();
+    }
+    sample.addEventListener("click", function () { show(ORDER[turn++ % 10]); });
+    wipe.addEventListener("click", function () { demo = pen = null; strokes = []; say(); s.draw(); net.wake(); sample.focus({ preventScroll: true }); });
+    var spot = function (e) { var r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * G, (e.clientY - r.top) / r.height * G]; };
+    pad.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      /* A new drawing replaces an example, or one that was left alone for a while. */
+      if (example || performance.now() - lifted > 2500) { example = demo = null; strokes = []; }
+      clearTimeout(rest);
+      began = true; pad.setPointerCapture(e.pointerId); pen = [spot(e)]; strokes.push(pen); read(); s.draw(); net.wake();
+    });
+    pad.addEventListener("pointermove", function (e) {
+      if (!pen || demo) return;
+      (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e).forEach(function (m) { var p = spot(m), q = pen[pen.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.35) pen.push(p); });
+      read(); s.draw(); net.wake();
+    });
+    ["pointerup", "pointercancel"].forEach(function (n) { pad.addEventListener(n, function () { if (!pen || demo) return; pen = null; lifted = performance.now(); rest = setTimeout(say, 250); wipe.disabled = false; }); });
+    /* Draw one digit by itself the first time the grid is seen. */
+    new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { o.disconnect(); setTimeout(function () { if (!began) show(ORDER[turn++]); }, calm.matches ? 0 : 1400); } }, { threshold: 0.6 }).observe(pad);
+  })();
+
   /* Hash tree. Real SHA-256 with the leaf and node prefixes from RFC 9162. */
   (function () {
     var box = $("#merkle"), tree = $(".tree", box), result = $(".result", box), undo = $(".undo", box);
