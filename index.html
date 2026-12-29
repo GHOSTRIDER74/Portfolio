@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akarsh Naik, AI and data science student</title>
+<meta name="description" content="Akarsh Naik studies AI and data science at B.M.S. College of Engineering, Bengaluru. Projects in drift detection, AI agents and image provenance.">
+<meta property="og:title" content="Akarsh Naik, AI and data science student">
+<meta property="og:description" content="Projects in drift detection, AI agents and image provenance, with demos you can try.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ghostrider74.github.io/Portfolio/">
+<meta property="og:image" content="https://ghostrider74.github.io/Portfolio/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l16 9-7 2-3 7z' fill='%23888'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="settings.js"></script>
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#work">Skip to projects</a>
+
+<header class="top">
+  <a class="home" href="#top">Akarsh Naik</a>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" data-block="the opening">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <h1 class="name" aria-label="Akarsh Naik" data-by="type" data-how="stretch"><span aria-hidden="true">A</span><span aria-hidden="true">K</span><span aria-hidden="true">A</span><span aria-hidden="true">R</span><span aria-hidden="true">S</span><span aria-hidden="true">H</span></h1>
+    <div class="hero-row">
+      <div class="intro">
+        <p class="lead" data-by="copy">I’m Akarsh Naik. I study AI and data science at B.M.S. College of Engineering in Bengaluru, graduating in May 2027. I build AI systems you can check.</p>
+        <p class="actions" data-by="layout" data-how="draw"><a class="button" href="#work">See the work</a><a class="button quiet" data-setting="resume" download hidden>Download resume</a></p>
+      </div>
+      <ul class="facts">
+        <li data-by="copy"><strong>1897</strong> <a data-setting="leetcode">LeetCode rating</a></li>
+        <li data-by="link"><strong>1393</strong> <a data-setting="codeforces">Codeforces rating</a></li>
+        <li data-by="copy"><strong>1</strong> live app, <a href="https://twiggygenie.duckdns.org">Twiggy Genie</a></li>
+      </ul>
+      <div class="portrait" data-by="image" data-how="draw"><span aria-hidden="true">A</span><span aria-hidden="true">N</span></div>
+    </div>
+  </section>
+
+  <section class="project" id="work" data-block="ARGUS" aria-labelledby="argus">
+    <div class="copy">
+      <h2 id="argus" data-by="type" data-how="stretch">Argus</h2>
+      <p class="lead" data-by="copy">Spots a chip-making machine going wrong before it ruins a batch.</p>
+      <p data-by="link">Argus replays real semiconductor sensor data through a digital twin of a six-station production line. Two detectors watch for drift, and each alert comes with its likely cause and estimated cost.</p>
+      <p data-by="copy">In the live twin, using both detectors caught all 36 injected faults at the critical level. CUSUM alone caught 86%. The trade-off is more false alarms, 6.1% against none.</p>
+      <p class="credit" data-by="link">Final-year project and co-authored paper, with Shruthi K. R., Amogh Manjunath and Manoj Kumar N. Python, PyTorch, SHAP, FastAPI, React.</p>
+      <p class="actions" data-by="layout" data-how="draw"><a class="button" href="https://github.com/GHOSTRIDER74/ARGUS">Argus on GitHub</a></p>
+    </div>
+    <div class="demo" id="drift" data-by="image" data-how="draw">
+      <h3>Break the machine</h3>
+      <p>Add a fault to a made-up sensor and see if the CUSUM detector notices.</p>
+      <svg viewBox="0 0 200 100" preserveAspectRatio="none" role="img" aria-label="Sensor reading above, detector score below, with a line marking the alarm limit">
+        <line class="onset" y1="0" y2="100" hidden></line>
+        <line class="limit" x1="0" x2="200"></line>
+        <polyline class="signal"></polyline>
+        <polyline class="score"></polyline>
+      </svg>
+      <p class="legend"><span class="k-signal">Sensor reading</span><span class="k-score">Detector score</span><span class="k-limit">Alarm limit</span></p>
+      <div class="controls">
+        <button type="button" data-fault="step">Sudden jump</button>
+        <button type="button" data-fault="ramp">Slow creep</button>
+        <button type="button" data-fault="cycle">Wobble</button>
+      </div>
+      <p class="result" role="status">Running normally.</p>
+    </div>
+    <figure class="wide" id="twin" data-by="layout" data-how="draw">
+      <figcaption><strong>The digital twin.</strong> Six software stations stand in for the real machines. The first etch tool fills up as the detector score above rises.</figcaption>
+      <canvas role="img" aria-label="Six stations in a line: two etch tools, deposition, polishing, lithography and cleaning, with wafers moving between them"></canvas>
+      <div class="controls"><button type="button" aria-pressed="false">Pause the line</button></div>
+    </figure>
+  </section>
+
+  <section class="project flood" data-block="Twiggy Genie" aria-labelledby="twiggy">
+    <div class="copy">
+      <h2 id="twiggy" data-by="type" data-how="stretch">Twiggy Genie</h2>
+      <p class="lead" data-by="copy">Tell it what you’re craving and it builds the order.</p>
+      <p data-by="link">Ask for “something spicy under ₹300 in 30 minutes, no peanuts” and Genie finds dishes that fit. If no single restaurant sells everything, it splits the request into linked orders. It also understands Hinglish, talks back, and lets friends share one cart with everyone’s allergies applied.</p>
+      <p data-by="copy">The language model only suggests. Ordinary code enforces budgets, allergies and the final yes, so ordering still works when the model is down. More than 250 automated checks run on every push.</p>
+      <p class="credit" data-by="link">Solo project. Node.js, SQLite, Gemini with a Groq backup, and eight tools other AI agents can call over MCP. Hosted on AWS.</p>
+      <p class="actions" data-by="layout" data-how="draw"><a class="button" href="https://twiggygenie.duckdns.org">Open the live app</a><a class="button quiet" href="https://github.com/GHOSTRIDER74/twiggy-genie">Code on GitHub</a></p>
+    </div>
+    <a class="shot" href="https://twiggygenie.duckdns.org" data-by="image" data-how="draw"><img src="images/twiggy-genie.webp" width="1366" height="768" loading="lazy" alt="Twiggy Genie splitting a request for masala dosa, pani puri and gulab jamun into three orders from three restaurants"></a>
+    <figure class="wide" id="dishes" data-by="layout" data-how="draw">
+      <figcaption><strong>One request, 3,000 dishes.</strong> Each dot is a dish in the app’s made-up menu. Add the rules one by one and watch what survives.</figcaption>
+      <div class="controls" role="group" aria-label="Rules">
+        <button type="button" aria-pressed="false">In Bengaluru</button>
+        <button type="button" aria-pressed="false">Open now</button>
+        <button type="button" aria-pressed="false">Vegetarian</button>
+        <button type="button" aria-pressed="false">Under ₹300</button>
+        <button type="button" aria-pressed="false">Spicy</button>
+        <button type="button" aria-pressed="false">No peanuts</button>
+        <button type="button" class="all">Apply every rule</button>
+      </div>
+      <p class="result" role="status">3,000 dishes match.</p>
+      <canvas role="img" aria-label="Dots for the dishes that match the chosen rules"></canvas>
+    </figure>
+  </section>
+
+  <section class="project" data-block="VeriStream" aria-labelledby="veristream">
+    <div class="copy">
+      <h2 id="veristream" data-by="type" data-how="stretch">VeriStream</h2>
+      <p class="lead" data-by="copy">Checks whether a photo is the one that was published, and shows what changed.</p>
+      <p data-by="link">A normal signature breaks as soon as a chat app compresses the picture. VeriStream also recognises the image by its content, then marks the parts that were edited. All of it runs in the browser, so photos are never uploaded.</p>
+      <p data-by="copy">The latest version reads the Content Credentials that publishers such as AFP and CBC put in their news photos, and checks the signer against the official trust lists. It can also compare a copy with the originals held by NASA and the Library of Congress.</p>
+      <p data-by="type">It began as a deepfake detector that scored near chance, about 0.50 to 0.55 ROC-AUC. We dropped that approach and changed the question.</p>
+      <p class="credit" data-by="link">Built with Bharath, who made the platform and cryptography. I did the machine learning. TypeScript, TensorFlow.js, FastAPI.</p>
+      <p class="actions" data-by="layout" data-how="draw"><a class="button" href="https://github.com/bharath2612006-web/VeriStream">VeriStream on GitHub</a></p>
+    </div>
+    <div class="demo" id="tamper" data-by="image" data-how="draw">
+      <h3>Tamper with the photo</h3>
+      <p>Draw on it, or use the buttons. This is a simplified version of the check.</p>
+      <canvas width="384" height="256" role="img" aria-label="Photo of a coffee cup. Edited areas are outlined."></canvas>
+      <div class="controls">
+        <button type="button" data-do="edit">Paint over a patch</button>
+        <button type="button" data-do="compress">Compress it</button>
+        <button type="button" data-do="reset">Reset</button>
+      </div>
+      <p class="result" role="status">Untouched. Exact match, no areas changed.</p>
+    </div>
+    <figure class="wide half" id="merkle" data-by="layout" data-how="draw">
+      <figcaption><strong>Try to cheat the public log.</strong> Every signed photo goes into a tree of hashes. Quietly change one record and the root stops matching the signed copy.</figcaption>
+      <div class="tree"></div>
+      <div class="controls"><button type="button" class="undo" disabled>Restore the record</button></div>
+      <p class="result" role="status">Pick a record at the bottom to alter it.</p>
+    </figure>
+    <figure class="wide half right" id="found" data-by="type" data-how="draw">
+      <figcaption><strong>Which method finds the original?</strong> We edited 6 photos 10 ways each, then searched for the source. Each square is one edited copy, filled if the right photo came back.</figcaption>
+      <div class="methods"></div>
+      <p class="credit">A small test, so it shows how the methods differ and not how accurate they would be at scale.</p>
+    </figure>
+  </section>
+
+  <section class="project" data-block="SBOM Orchestrator" aria-labelledby="sbom">
+    <div class="copy">
+      <h2 id="sbom" data-by="type" data-how="stretch">SBOM Orchestrator</h2>
+      <p class="lead" data-by="copy">Shows what changed inside a piece of software between two releases.</p>
+      <p data-by="link">Modern software is mostly other people’s packages. A software bill of materials, or SBOM, lists them all. This tool compares the lists for two versions and shows which dependencies changed.</p>
+      <p data-by="copy">It also reads the application’s code, with syntax tree analysis and a language model, to check whether vulnerable code can be reached. That helps flag security alerts that may be false positives.</p>
+      <p class="credit" data-by="link">Built during my internship at Unisys. FastAPI, React, Docker.</p>
+    </div>
+    <div class="demo" id="compare" data-by="image" data-how="draw">
+      <h3>Compare two releases</h3>
+      <p>Example data for an invented app.</p>
+      <table>
+        <thead><tr><th scope="col">Package</th><th scope="col">Version 1</th><th scope="col">Version 2</th></tr></thead>
+        <tbody>
+          <tr data-same><td>web-server</td><td>4.2.0</td><td>4.2.0</td></tr>
+          <tr><td>image-tools</td><td>1.8.1</td><td><mark>2.0.0</mark></td></tr>
+          <tr data-same><td>date-utils</td><td>3.1.4</td><td>3.1.4</td></tr>
+          <tr><td>old-crypto</td><td>0.9.7</td><td><mark>Removed</mark></td></tr>
+          <tr data-same><td>logger</td><td>5.0.2</td><td>5.0.2</td></tr>
+          <tr><td>safe-crypto</td><td>None</td><td><mark>1.0.0</mark></td></tr>
+        </tbody>
+      </table>
+      <div class="controls"><button type="button" aria-pressed="false">Show only changes</button></div>
+    </div>
+  </section>
+
+  <section class="more" data-block="more projects" aria-labelledby="more">
+    <h2 id="more" data-by="type" data-how="stretch">More projects</h2>
+    <ul>
+      <li data-by="copy"><a href="https://github.com/GHOSTRIDER74/AI-HR-Recruitment-Agent">Recruitment Agent</a><span>Reads PDF resumes, scores them against a job description with Gemini and drafts the email. A recruiter reviews each decision first.</span></li>
+      <li data-by="image"><strong>Neural network from scratch</strong><span>An image classifier in Python and NumPy, with forward and backward passes written by hand. Five hidden layers, 80% accuracy.</span></li>
+      <li data-by="type"><strong>Audiobook retention model</strong><span>A TensorFlow and Keras model that predicts which customers will leave, with 91% accuracy on held-out data.</span></li>
+      <li data-by="link"><a href="https://github.com/GHOSTRIDER74/LifeReset">LifeReset</a><span>A Flutter habit app with weekly plans, XP, streaks and ranks, plus a 10 pm nudge about unfinished tasks.</span></li>
+      <li data-by="layout"><a href="https://github.com/GHOSTRIDER74/neetcode-submissions">Problem solving</a><span><a data-setting="leetcode">LeetCode</a> rating 1897 (Knight) and <a data-setting="codeforces">Codeforces</a> rating 1393 (Pupil). My NeetCode submissions cover 153 problems.</span></li>
+    </ul>
+  </section>
+
+  <section class="skills" id="experience" data-block="experience" aria-labelledby="experience-h">
+    <h2 id="experience-h" data-by="type" data-how="stretch">Experience</h2>
+    <dl>
+      <div data-by="copy"><dt>Unisys</dt><dd><strong>Project intern, UIP 2026 programme.</strong> Built SBOM Orchestrator, debugged asynchronous code, expanded parser support and wrote 59 unit tests. Packaged it with Docker and documented it for the team.</dd></div>
+      <div data-by="link"><dt>Schmooze</dt><dd><strong>Growth hacking intern, April to May 2025.</strong> Analysed survey responses in Python to guide product decisions on user experience and retention, and helped run campus campaigns.</dd></div>
+      <div data-by="layout"><dt>Institute’s Innovation Council</dt><dd><strong>Co-ordinator, since September 2024.</strong> Runs entrepreneurship initiatives for a campus community of more than 400 students.</dd></div>
+      <div data-by="copy"><dt>B.M.S. College of Engineering</dt><dd><strong>B.E. in Artificial Intelligence and Data Science, expected May 2027.</strong> GPA 8.00 out of 10. Coursework includes deep learning, agentic AI, statistics, and data structures and algorithms.</dd></div>
+    </dl>
+  </section>
+
+  <section class="skills" id="skills" data-block="skills" aria-labelledby="skills-h">
+    <h2 id="skills-h" data-by="type" data-how="stretch">Skills</h2>
+    <p data-by="link">Point at a skill or a project to see where they meet.</p>
+    <div class="map">
+      <svg aria-hidden="true"></svg>
+      <ul class="nodes" data-by="type" data-how="draw">
+        <li><button type="button" data-project="Argus">Argus</button></li>
+        <li><button type="button" data-project="Twiggy Genie">Twiggy Genie</button></li>
+        <li><button type="button" data-project="VeriStream">VeriStream</button></li>
+        <li><button type="button" data-project="SBOM Orchestrator">SBOM Orchestrator</button></li>
+        <li><button type="button" data-project="Recruitment Agent">Recruitment Agent</button></li>
+        <li><button type="button" data-project="Neural network">Neural network</button></li>
+        <li><button type="button" data-project="Retention model">Retention model</button></li>
+        <li><button type="button" data-project="LifeReset">LifeReset</button></li>
+        <li><button type="button" data-project="Problem solving">Problem solving</button></li>
+      </ul>
+      <dl>
+        <div data-by="copy"><dt>Languages</dt><dd><button type="button" data-used="Argus|VeriStream|SBOM Orchestrator|Recruitment Agent|Neural network|Retention model|Problem solving">Python</button> <button type="button" data-used="Twiggy Genie">JavaScript</button> <button type="button" data-used="VeriStream">TypeScript</button> <button type="button" data-used="Twiggy Genie">SQL</button> <button type="button" data-used="LifeReset">Dart</button> <span>C</span> <span>C++</span> <span>Bash</span></dd></div>
+        <div data-by="link"><dt>Machine learning</dt><dd><button type="button" data-used="Argus|VeriStream">PyTorch</button> <button type="button" data-used="Retention model">TensorFlow</button> <button type="button" data-used="Retention model">Keras</button> <button type="button" data-used="VeriStream">TensorFlow.js</button> <button type="button" data-used="Argus">scikit-learn</button> <button type="button" data-used="Argus">SHAP</button> <button type="button" data-used="Argus|Neural network|Retention model">NumPy</button> <button type="button" data-used="Argus|Retention model">Pandas</button> <span>Hugging Face Transformers</span></dd></div>
+        <div data-by="layout"><dt>AI agents</dt><dd><button type="button" data-used="Twiggy Genie">MCP</button> <button type="button" data-used="Twiggy Genie|Recruitment Agent">Gemini</button> <button type="button" data-used="Twiggy Genie">Groq</button> <button type="button" data-used="Twiggy Genie">Ollama</button></dd></div>
+        <div data-by="copy"><dt>Apps and hosting</dt><dd><button type="button" data-used="Argus|VeriStream|SBOM Orchestrator">FastAPI</button> <button type="button" data-used="Twiggy Genie">Node.js</button> <button type="button" data-used="Argus|VeriStream|SBOM Orchestrator">React</button> <button type="button" data-used="LifeReset">Flutter</button> <button type="button" data-used="Twiggy Genie|LifeReset">SQLite</button> <button type="button" data-used="Twiggy Genie|VeriStream|SBOM Orchestrator">Docker</button> <button type="button" data-used="Twiggy Genie">AWS</button></dd></div>
+        <div data-by="image"><dt>Certificates</dt><dd class="plain">All five DeepLearning.AI deep learning courses on Coursera, and The Data Science Course 2026 on Udemy</dd></div>
+      </dl>
+    </div>
+    <p class="result" role="status"></p>
+  </section>
+
+  <section class="contact flood" id="contact" data-block="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h" data-by="type" data-how="stretch">Say hello</h2>
+    <p class="actions" data-by="layout" data-how="draw">
+      <a class="button" data-setting="email" hidden>Email me</a>
+      <a class="button" data-setting="linkedin" hidden>LinkedIn</a>
+      <a class="button" data-setting="github" hidden>GitHub</a>
+      <a class="button" data-setting="leetcode" hidden>LeetCode</a>
+      <a class="button" data-setting="codeforces" hidden>Codeforces</a>
+      <a class="button" data-setting="resume" download hidden>Download resume</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>The cursors are a scripted animation.</p>
+  <button type="button" id="replay" hidden>Replay the build</button>
+</footer>
+
+<div class="bar" id="bar" role="group" aria-label="Build animation" hidden>
+  <span id="bar-text"></span>
+  <button type="button" id="speed" aria-label="Animation speed">1×</button>
+  <button type="button" id="skip">Skip animation</button>
+</div>
+<div id="stage" aria-hidden="true"></div>
+
+<script src="sample-photo.js"></script>
+<script src="dishes.js"></script>
+<script src="demos.js"></script>
+<script src="visuals.js"></script>
+<script src="build.js"></script>
+</body>
+</html>

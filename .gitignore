@@ -1,0 +1,4 @@
+# Keep the resume that has a phone number off GitHub
+private/
+*with_phone*
+_site/
